@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кухня — Чайхана KDS</title>
+<meta name="robots" content="noindex">
+
+<link rel="stylesheet" href="kitchen.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LOGIN SCREEN
+     ═══════════════════════════════════════════════════════════ -->
+<div id="loginScreen" style="display:none">
+  <div class="login-card">
+    <div class="login-logo">ЧАЙХАНА</div>
+    <div class="login-sub">Кухня</div>
+    <div class="login-divider"></div>
+    <div class="login-title">Вход на кухню</div>
+
+    <div class="login-field">
+      <label for="kdsUsername">Логин</label>
+      <input id="kdsUsername" type="text" placeholder="okhunov1" autocomplete="username"
+             onkeydown="if(event.key==='Enter')document.getElementById('kdsPassword').focus()">
+    </div>
+    <div class="login-field">
+      <label for="kdsPassword">Пароль</label>
+      <input id="kdsPassword" type="password" placeholder="••••••••" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')kdsLogin()">
+    </div>
+
+    <button class="login-btn" id="kdsLoginBtn" onclick="kdsLogin()">Войти</button>
+    <div class="login-error" id="kdsErr"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     DASHBOARD
+     ═══════════════════════════════════════════════════════════ -->
+<div id="dashboard">
+
+  <!-- HEADER -->
+  <header class="kds-header">
+    <div class="kds-logo">ЧАЙХАНА</div>
+    <div class="kds-station-badge" id="kdsStationBadge">Кухня</div>
+
+    <div class="kds-live">
+      <div class="kds-live-dot" id="kdsLiveDot"></div>
+      <span>live</span>
+    </div>
+
+    <div class="kds-clock" id="kdsClock">--:--:--</div>
+
+    <button class="kds-header-btn" id="kdsSoundBtn" onclick="toggleSound()">🔔 Звук</button>
+    <button class="kds-header-btn" onclick="refreshOrders()">↻ Обновить</button>
+    <button class="kds-header-btn" onclick="kdsLogout()" style="color:#888">
+      <span id="kdsUsername2"></span> · Выйти
+    </button>
+  </header>
+
+  <!-- STATS BAR -->
+  <div class="kds-stats" id="kdsStats">
+    <div class="kds-stat">
+      <div class="kds-stat-dot" style="background:var(--new)"></div>
+      <span>Новые:</span>
+      <span class="kds-stat-n" id="statNew">0</span>
+    </div>
+    <div class="kds-stat">
+      <div class="kds-stat-dot" style="background:var(--cooking)"></div>
+      <span>Готовится:</span>
+      <span class="kds-stat-n" id="statCooking">0</span>
+    </div>
+    <div class="kds-stat">
+      <div class="kds-stat-dot" style="background:var(--ready)"></div>
+      <span>Готово:</span>
+      <span class="kds-stat-n" id="statReady">0</span>
+    </div>
+  </div>
+
+  <!-- FILTER TABS -->
+  <div class="kds-tabs">
+    <button class="kds-tab active" data-tab="active"    onclick="setTab('active')">Все активные</button>
+    <button class="kds-tab"        data-tab="new"       onclick="setTab('new')">🔵 Новые</button>
+    <button class="kds-tab"        data-tab="cooking"   onclick="setTab('cooking')">🟡 Готовится</button>
+    <button class="kds-tab"        data-tab="ready"     onclick="setTab('ready')">🟢 Готово</button>
+  </div>
+
+  <!-- MAIN GRID -->
+  <main class="kds-main">
+    <div id="kdsEmpty" class="kds-empty" style="display:none">
+      <div class="kds-empty-icon">🍽️</div>
+      <div class="kds-empty-text">Нет активных заказов</div>
+    </div>
+    <div id="kdsGrid" class="kds-grid"></div>
+  </main>
+
+</div><!-- /dashboard -->
+
+<!-- TOAST CONTAINER -->
+<div id="kdsToastContainer"></div>
+
+<!-- ── SCRIPTS ─────────────────────────────────────────────── -->
+<script src="db.js"></script>
+<script src="kitchen.js"></script>
+
+</body>
+</html>

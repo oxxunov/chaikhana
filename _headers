@@ -1,0 +1,10 @@
+# HTML — не кэшировать, всегда проверять
+/*.html
+  Cache-Control: no-cache, must-revalidate
+
+# JS и CSS — кэшировать на 1 час
+/*.js
+  Cache-Control: public, max-age=3600
+
+/*.css
+  Cache-Control: public, max-age=3600

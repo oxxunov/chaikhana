@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чайхана — Вход для официанта</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1208;--gold:#b8873a;--gold2:#d4a85c;
+  --cream:#faf6ef;--warm:#f0e8d8;--border:#e2d5bc;
+  --muted:#8a7a60;--red:#c0392b;
+}
+body{
+  background:var(--ink);
+  min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Segoe UI',sans-serif;
+  font-weight:300;
+  padding:1.5rem;
+}
+
+/* decorative bg */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 80%, rgba(184,135,58,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 20%, rgba(184,135,58,.07) 0%, transparent 50%);
+  pointer-events:none;
+}
+
+.card{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:20px;
+  padding:2.75rem 2.25rem;
+  width:100%;max-width:380px;
+  text-align:center;
+  backdrop-filter:blur(8px);
+  position:relative;
+}
+
+.logo{
+  font-family:Georgia,serif;
+  font-size:2.6rem;font-weight:300;
+  color:var(--gold2);
+  letter-spacing:.15em;
+  margin-bottom:.1rem;
+}
+.logo-sub{
+  font-size:.65rem;letter-spacing:.35em;
+  text-transform:uppercase;color:#555;
+  font-family:'Segoe UI',sans-serif;
+  margin-bottom:.25rem;
+}
+.divider{
+  width:40px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:.9rem auto 1.75rem;
+}
+
+h2{
+  font-size:.8rem;font-weight:400;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:#666;margin-bottom:1.75rem;
+  font-family:'Segoe UI',sans-serif;
+}
+
+.field{margin-bottom:1rem;text-align:left}
+label{
+  display:block;
+  font-size:.68rem;letter-spacing:.12em;
+  text-transform:uppercase;color:#555;
+  margin-bottom:.4rem;
+}
+input{
+  width:100%;
+  padding:.8rem 1rem;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:9px;
+  color:#f0ead8;
+  font-size:.95rem;
+  font-family:'Segoe UI',sans-serif;
+  outline:none;
+  transition:border-color .2s,background .2s;
+}
+input::placeholder{color:#444}
+input:focus{
+  border-color:var(--gold);
+  background:rgba(184,135,58,.06);
+}
+
+.btn{
+  width:100%;margin-top:.5rem;
+  padding:.88rem;
+  background:var(--gold);
+  color:#fff;
+  border:none;border-radius:10px;
+  font-size:.9rem;font-family:'Segoe UI',sans-serif;
+  font-weight:400;letter-spacing:.08em;
+  cursor:pointer;
+  transition:background .2s,transform .1s;
+}
+.btn:hover{background:var(--gold2)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.error{
+  margin-top:1rem;
+  padding:.6rem .9rem;
+  border-radius:8px;
+  background:rgba(192,57,43,.12);
+  border:1px solid rgba(192,57,43,.3);
+  color:#e07060;
+  font-size:.82rem;
+  display:none;
+}
+.error.show{display:block}
+
+.spinner{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:spin .6s linear infinite;
+  vertical-align:middle;margin-right:6px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">ЧАЙХАНА</div>
+  <div class="logo-sub">Ресторан</div>
+  <div class="divider"></div>
+  <h2>Панель официанта</h2>
+
+  <div class="field">
+    <label for="login">Логин</label>
+    <input id="login" type="text" placeholder="oxunov1" autocomplete="username">
+  </div>
+  <div class="field">
+    <label for="password">Пароль</label>
+    <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+  </div>
+
+  <button class="btn" id="loginBtn" onclick="doLogin()">Войти</button>
+  <div class="error" id="errMsg"></div>
+</div>
+
+<script>
+// Waiter accounts
+const WAITERS = [
+  {login:'oxunov1', password:'Sh93a93kh'},
+  {login:'oxunov2', password:'Sh93a93kh'},
+  {login:'oxunov3', password:'Sh93a93kh'},
+  {login:'oxunov4', password:'Sh93a93kh'},
+  {login:'oxunov5', password:'Sh93a93kh'},
+  {login:'oxunov6', password:'Sh93a93kh'},
+  {login:'oxunov7', password:'Sh93a93kh'},
+  {login:'oxunov8', password:'Sh93a93kh'},
+  {login:'oxunov9', password:'Sh93a93kh'},
+  {login:'oxunov10',password:'Sh93a93kh'},
+];
+
+// Redirect if already logged in
+if (sessionStorage.getItem('waiter_login')) {
+  location.href = 'waiter.html';
+}
+
+document.getElementById('password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+async function doLogin() {
+  const login = document.getElementById('login').value.trim();
+  const pass  = document.getElementById('password').value;
+  const btn   = document.getElementById('loginBtn');
+  const err   = document.getElementById('errMsg');
+
+  err.classList.remove('show');
+
+  if (!login || !pass) {
+    showErr('Введите логин и пароль');
+    return;
+  }
+
+  const waiter = WAITERS.find(w => w.login === login && w.password === pass);
+  if (!waiter) {
+    showErr('Неверный логин или пароль');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Вход…';
+
+  // Small delay for UX feel
+  await new Promise(r => setTimeout(r, 400));
+
+  sessionStorage.setItem('waiter_login', waiter.login);
+  location.href = 'waiter.html';
+}
+
+function showErr(msg) {
+  const el = document.getElementById('errMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+  document.getElementById('loginBtn').disabled = false;
+  document.getElementById('loginBtn').textContent = 'Войти';
+}
+</script>
+</body>
+</html>
